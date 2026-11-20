@@ -4,8 +4,6 @@
 #ifndef SPHERE_PHYSICS_HPP
 #define SPHERE_PHYSICS_HPP
 
-#include <stdexcept>
-
 
 /// Ускорение свободного падения.
 const double g = 10.;
