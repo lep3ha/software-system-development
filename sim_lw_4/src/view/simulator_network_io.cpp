@@ -2,6 +2,7 @@
 Исходный код класса представления с использованием пакетных сокетов. */
 
 #include "view/simulator_network_io.hpp"
+#include <cstdio>
 
 
 // Конструктор.
@@ -9,7 +10,7 @@ SimulatorNetworkIO::SimulatorNetworkIO(unsigned short p) {
   _socket = socket(AF_INET, SOCK_DGRAM, 0); // Создание пакетного сокета.
   if (_socket < 0) {
     /// @todo Обработка ошибки.
-
+    throw std::runtime_error("");
   }
   // Подготовка сетевого адреса для связывания.
   sockaddr_in address;
@@ -31,15 +32,23 @@ SimulatorNetworkIO::~SimulatorNetworkIO() {
 
 // Ожидание запросов пользователя.
 // Формат запроса:
-//
+// N;[a,n,d]|\0
 Command SimulatorNetworkIO::getCommand() {
   // Чтение запроса-команды по сети.
   char buffer[1024];
   socklen_t client_size = sizeof(_client);
   int size = recvfrom(_socket, buffer, sizeof(buffer), 0, reinterpret_cast<sockaddr*>(&_client), &client_size);
   if (size > 0) {
-  /// @todo Разбор запроса.
-
+    buffer[size] = '\0';
+    unsigned request;
+    char cmd, end;
+    if (std::sscanf(buffer, "%u;%c%c", &request, &cmd, &end) == 3 && end == '|') {
+      if (cmd == 'a' || cmd == 'n' || cmd == 'd') {
+        _request = request;
+        if (cmd == 'a') return Command::left;
+        if (cmd == 'd') return Command::right;
+      }
+    }
   }
   return Command::none;
 }
@@ -47,11 +56,12 @@ Command SimulatorNetworkIO::getCommand() {
 
 // Отправка положения шара на направляющей.
 // Формат ответа:
-//
+// N;x@r|L@R\0
 void SimulatorNetworkIO::draw(SpherePosition p) {
   char package[1024];
-  /// @todo Формирование пакета с результатами расчётов.
+  std::snprintf(package, sizeof(package), "%u;%g@%g|%g@%g",
+                _request, p.position, p.radius, p.left, p.right);
 
   // Отправка пакета.
-  sendto(_socket, package, sizeof(package), 0, reinterpret_cast<const sockaddr*>(&_client), sizeof(_client));
+  sendto(_socket, package, std::strlen(package) + 1, 0, reinterpret_cast<const sockaddr*>(&_client), sizeof(_client));
 }

@@ -6,14 +6,12 @@
 
 // Конструктор.
 ConsoleIO::ConsoleIO() {
-  /// @todo Установка неблокирующего ввода-вывода и неканонического режима.
   std::cout << "> Labor 4. Sphere motion modelling.\n> Press 'q' to exit.\n" << std::endl;
 }
 
 // Деструктор.
 ConsoleIO::~ConsoleIO() {
   std::cout << std::endl;
-  /// @todo Что нужно сделать в конце работы?
 }
 
 // Визуализация.
