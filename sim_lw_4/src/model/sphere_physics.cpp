@@ -3,6 +3,8 @@
 
 #include "model/sphere_physics.hpp"
 
+#include <algorithm>
+
 
 // Конструктор.
 SpherePhysics::SpherePhysics(SpherePhysics::SphereParameters p) : _mass(p.mass),

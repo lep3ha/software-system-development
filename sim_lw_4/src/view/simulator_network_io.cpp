@@ -59,7 +59,7 @@ Command SimulatorNetworkIO::getCommand() {
 // N;x@r|L@R\0
 void SimulatorNetworkIO::draw(SpherePosition p) {
   char package[1024];
-  std::snprintf(package, sizeof(package), "%u;%g@%g|%g@%g",
+  std::snprintf(package, sizeof(package), "%u;%.3f@%.3f|%.3f@%.3f\0",
                 _request, p.position, p.radius, p.left, p.right);
 
   // Отправка пакета.
