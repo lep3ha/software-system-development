@@ -4,7 +4,9 @@
 #include "client/client.hpp"
 
 #include <cerrno>
+#include <chrono>
 #include <cstdint>
+#include <iomanip>
 #include <iostream>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -167,12 +169,35 @@ void play(int fd) {
     }
 }
 
+void benchmark(int fd, unsigned requests) {
+    if (sendRequest(fd, "benchmark") != "BENCHMARK") {
+        throw std::runtime_error("Server did not enter benchmark mode");
+    }
+
+    const auto start = std::chrono::steady_clock::now();
+    for (unsigned index = 0; index < requests; ++index) {
+        if (sendRequest(fd, "ping") != "PONG") {
+            throw std::runtime_error("Expected PONG from server");
+        }
+    }
+    const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - start;
+    std::cout << "Requests: " << requests << '\n'
+        << "Elapsed: " << std::fixed << std::setprecision(3) << elapsed.count() * 1000 << " ms\n";
+    if (elapsed.count() > 0) {
+        std::cout << "Throughput: " << std::setprecision(0) << requests / elapsed.count() << " requests/s\n";
+    }
+}
+
 } // namespace
 
-void runClient(const std::string& host, unsigned short port) {
+void runClient(const std::string& host, unsigned short port, unsigned requests) {
     const int fd = connectToServer(host, port);
     try {
-        play(fd);
+        if (requests == 0) {
+            play(fd);
+        } else {
+            benchmark(fd, requests);
+        }
     } catch (...) {
         close(fd);
         throw;

@@ -9,8 +9,9 @@
 
 namespace rps {
 
-/// Подключается к серверу и ведёт игру через консоль.
-void runClient(const std::string& host, unsigned short port);
+/*! Подключается к серверу и запускает игру или замер производительности.
+@param requests Число тестовых запросов. Ноль включает консольную игру. */
+void runClient(const std::string& host, unsigned short port, unsigned requests);
 
 } // namespace rps
 
